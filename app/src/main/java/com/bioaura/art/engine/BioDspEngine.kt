@@ -60,16 +60,19 @@ class BioDspEngine(private val fs: Float = 250.0f) {
     private val rrHistory = ArrayList<Float>(32)
     private var smoothedBpm = 0f
 
-    // Bioimpedance Respiration (exact HolterDspEngine hysteresis + smooth envelope)
+    // Bioimpedance Respiration (2-pole 0.45 Hz LP to strip cardiac artifact + dynamic hysteresis)
     private var respBaseline = 0f
-    private var respSlowAnchor = 0f
-    private var respSmooth = 0f
+    private var respLp1 = 0f
+    private var respLp2 = 0f
     private var respInitialized = false
     private var prevRespSign = 0
     private var lastRespCrossSample = 0L
     private var smoothedRespRpm: Float? = null
     private var respMinEnv = -180f
     private var respMaxEnv = 180f
+    private var signatureLocked = false
+    private var sigWarmupSum = 0.0
+    private var sigWarmupCount = 0
 
     // IMU Stillness
     private var motionEnergy = 0f
@@ -122,12 +125,16 @@ class BioDspEngine(private val fs: Float = 250.0f) {
         hrvRmssdMs = 0f
         breathRpm = 0f
         respInitialized = false
-        respSmooth = 0f
+        respLp1 = 0f
+        respLp2 = 0f
         prevRespSign = 0
         lastRespCrossSample = 0L
         smoothedRespRpm = null
         respMinEnv = -180f
         respMaxEnv = 180f
+        signatureLocked = false
+        sigWarmupSum = 0.0
+        sigWarmupCount = 0
         ecgDisplayRing.fill(0f)
     }
 
@@ -157,35 +164,38 @@ class BioDspEngine(private val fs: Float = 250.0f) {
             ecgDisplayHead = (ecgDisplayHead + 1) % ecgDisplaySize
         }
 
-        // 3. Bioimpedance Respiration (exact HolterDspEngine filtering + hysteresis)
+        // 3. Bioimpedance Respiration (0.06 Hz HP + 2-pole 0.45 Hz LP -> strips heartbeat & motion)
         val rFloat = rawResp.toFloat()
         if (!respInitialized) {
             respBaseline = rFloat
-            respSlowAnchor = rFloat
-            respSmooth = 0f
+            respLp1 = 0f
+            respLp2 = 0f
             respInitialized = true
         } else {
-            respBaseline += 0.004f * (rFloat - respBaseline)
-            respSlowAnchor += 0.0002f * (rFloat - respSlowAnchor)
+            // 0.06 Hz baseline tracker (alpha = 2*pi*0.06/250 ≈ 0.0015)
+            respBaseline += 0.0015f * (rFloat - respBaseline)
             val detrended = rFloat - respBaseline
-            respSmooth += 0.04f * (detrended - respSmooth)
+            // 2-pole 0.45 Hz low-pass (alpha = 2*pi*0.45/250 ≈ 0.0113) -> cleanly rejects 60-120 BPM heart artifact
+            respLp1 += 0.0113f * (detrended - respLp1)
+            respLp2 += 0.0113f * (respLp1 - respLp2)
         }
 
         // Adaptive envelope for smooth 0..1 breathWave
-        if (respSmooth > respMaxEnv) respMaxEnv = respSmooth else respMaxEnv += (respSmooth - respMaxEnv) * 0.0012f
-        if (respSmooth < respMinEnv) respMinEnv = respSmooth else respMinEnv += (respSmooth - respMinEnv) * 0.0012f
-        val span = (respMaxEnv - respMinEnv).coerceAtLeast(100f)
-        val rawWave = ((respSmooth - respMinEnv) / span).coerceIn(0f, 1f)
-        breathWave = breathWave * 0.94f + rawWave * 0.06f
+        if (respLp2 > respMaxEnv) respMaxEnv = respLp2 else respMaxEnv += (respLp2 - respMaxEnv) * 0.0008f
+        if (respLp2 < respMinEnv) respMinEnv = respLp2 else respMinEnv += (respLp2 - respMinEnv) * 0.0008f
+        val span = (respMaxEnv - respMinEnv).coerceAtLeast(120f)
+        val rawWave = ((respLp2 - respMinEnv) / span).coerceIn(0f, 1f)
+        breathWave = breathWave * 0.96f + rawWave * 0.04f
 
-        // Hysteresis zero-crossing for accurate Breaths/min
-        val sign = if (respSmooth > 40f) 1 else if (respSmooth < -40f) -1 else prevRespSign
+        // Dynamic hysteresis (20% of current breath span, min 35 LSB) for rock-solid Breaths/min
+        val hyst = (span * 0.20f).coerceAtLeast(35f)
+        val sign = if (respLp2 > hyst) 1 else if (respLp2 < -hyst) -1 else prevRespSign
         if (sign == 1 && prevRespSign == -1) {
             if (lastRespCrossSample > 0L) {
                 val breathSec = (sIdx - lastRespCrossSample) / fs
-                if (breathSec in 2.0f..10.5f) {
+                if (breathSec in 2.4f..11.0f) { // 5.5 .. 25 breaths/min physiological resting range
                     val instRpm = 60.0f / breathSec
-                    smoothedRespRpm = smoothedRespRpm?.let { 0.25f * instRpm + 0.75f * it } ?: instRpm
+                    smoothedRespRpm = smoothedRespRpm?.let { 0.30f * instRpm + 0.70f * it } ?: instRpm
                     breathRpm = smoothedRespRpm ?: 0f
                 }
             }
@@ -193,10 +203,17 @@ class BioDspEngine(private val fs: Float = 250.0f) {
         }
         prevRespSign = sign
 
-        // Unique body bioimpedance signature (well-distributed across all 7 modal chords)
-        val sigCandidate = (abs(respSlowAnchor) * 0.00043f) % 1.0f
-        impedanceNorm = impedanceNorm * 0.996f + sigCandidate * 0.004f
-        signature = HarmonicScale.fromNormalized(impedanceNorm)
+        // Lock unique body bioimpedance signature smoothly over first 4 seconds (1000 samples) so key stays coherent
+        if (!signatureLocked) {
+            sigWarmupSum += abs(respBaseline).toDouble()
+            sigWarmupCount++
+            val meanAnchor = (sigWarmupSum / sigWarmupCount).toFloat()
+            impedanceNorm = (meanAnchor * 0.00043f) % 1.0f
+            signature = HarmonicScale.fromNormalized(impedanceNorm)
+            if (sigWarmupCount >= 1000) {
+                signatureLocked = true
+            }
+        }
 
         // 4. Pan-Tompkins 2-sample central difference -> square -> 120ms MWI
         diffHist[diffPtr] = filteredEcg

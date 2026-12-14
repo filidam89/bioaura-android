@@ -11,6 +11,10 @@ App Android dedicata che trasforma in tempo reale i segnali fisiologici della fa
 - **Aggiornamenti OTA integrati**: scarica e installa le nuove versioni direttamente da GitHub Releases.
 
 ## Changelog / Novità
+### v1.2.0 (2026-12-14)
+- **Miglioramenti**: ogni battito cardiaco reale ora genera un arpeggio modale armonioso stile arpa/celesta riverberata + pulsazione calda ben udibile.
+- **Correzioni bug**: filtro respiro a 2 poli (0,06–0,45 Hz) con isteresi dinamica per eliminare l'interferenza del battito cardiaco dal conteggio atti/min; firma armonica stabilizzata dopo i primi 4 secondi.
+
 ### v1.1.0 (2026-12-14)
 - **Miglioramenti**: layout Galleria pulito e ordinato con supporto Edge-to-Edge Android 15/16, mini-ECG visibile sopra la card controlli, aura visiva organica multi-strato.
 - **Correzioni bug**: DSP BPM/HRV portato alla matematica esatta dell'Holter (raffinamento locale picco R + mediana R-R), isteresi ±40 LSB per respiro stabile e firma armonica da bioimpedenza sbloccata su tutte le 7 tonalità.

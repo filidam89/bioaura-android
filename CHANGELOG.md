@@ -4,6 +4,17 @@ Tutte le novità, i miglioramenti e le correzioni di bug del progetto sono docum
 
 ---
 
+## [1.2.0] - 2026-12-14
+
+### Miglioramenti
+- **Battito Cardiaco Armonioso & Udibile (`BinauralSynthEngine`)**: ogni battito reale ora genera una pulsazione calda e presente (fondamentale stile arpa bassa/violoncello + sub-armonico) abbinata a un **arpeggio modale vivo** (stile arpa/celesta riverberata con panning stereo alternato), così il cuore suona chiaramente a tempo in cuffia restando profondamente armonioso.
+
+### Correzioni bug
+- **Filtro Respiro a 2 Poli (0,06 – 0,45 Hz)**: corretto il taglio passa-basso del canale bioimpedenza (prima a ~1,6 Hz, che lasciava passare l'artefatto del battito cardiaco causando letture sovrastimate); aggiunta isteresi dinamica (20% dell'escursione toracica) per atti/min realmente affidabili.
+- **Stabilizzazione Firma Armonica**: la firma da bioimpedenza ora si calibra e si blocca nei primi 4 secondi di connessione così la tonalità resta coerente per tutta la sessione senza saltare da una nota all'altra.
+
+---
+
 ## [1.1.0] - 2026-12-14
 
 ### Miglioramenti

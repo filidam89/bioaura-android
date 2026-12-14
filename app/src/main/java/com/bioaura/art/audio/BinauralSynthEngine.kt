@@ -85,7 +85,8 @@ class BinauralSynthEngine {
         var sendReverb = 0.8f
     }
 
-    private val heartVoices = Array(8) { PluckVoice() }
+    private val heartVoices = Array(10) { PluckVoice() }
+    private var beatStepIndex = 0
     private var pendingBeatTrigger = false
     private val triggerLock = Any()
 
@@ -179,46 +180,68 @@ class BinauralSynthEngine {
 
     private fun spawnHeartVoices() {
         val baseF = curRootHz
-        val hi = heartIntensity.coerceIn(0f, 1.2f)
+        val hi = heartIntensity.coerceIn(0f, 1.3f)
         if (hi < 0.02f) return
 
-        // 1. Deep warm organic sub-pulse (felt in chest)
-        val sub = heartVoices[0]
+        // 1. Clear, warm organic cello/harp body pulse (audible both on headphones & speakers)
+        val body = heartVoices[0]
+        body.freq = baseF * 1.0f // audible fundamental (~146-277 Hz)
+        body.phase = 0f
+        body.env = 0f
+        body.inAttack = true
+        body.attackRate = 1f / (0.018f * SAMPLE_RATE) // crisp yet soft 18 ms felt-hammer attack
+        body.decayMul = exp(-1.0 / (0.34 * SAMPLE_RATE)).toFloat()
+        body.amp = 0.34f * hi
+        val p = sin(panPhase.toDouble()).toFloat() * 0.20f
+        body.panL = cos(((p + 1f) * 0.25f * PI).toDouble()).toFloat()
+        body.panR = sin(((p + 1f) * 0.25f * PI).toDouble()).toFloat()
+        body.sendReverb = 0.72f
+        body.active = true
+
+        // 2. Deep chest sub-harmonic (adds physical warmth in headphones)
+        val sub = heartVoices[1]
         sub.freq = baseF * 0.5f
         sub.phase = 0f
         sub.env = 0f
         sub.inAttack = true
-        sub.attackRate = 1f / (0.045f * SAMPLE_RATE)
+        sub.attackRate = 1f / (0.032f * SAMPLE_RATE)
         sub.decayMul = exp(-1.0 / (0.28 * SAMPLE_RATE)).toFloat()
         sub.amp = 0.26f * hi
-        val p = sin(panPhase.toDouble()).toFloat() * 0.22f
-        sub.panL = cos(((p + 1f) * 0.25f * PI).toDouble()).toFloat()
-        sub.panR = sin(((p + 1f) * 0.25f * PI).toDouble()).toFloat()
-        sub.sendReverb = 0.65f
+        sub.panL = 0.707f
+        sub.panR = 0.707f
+        sub.sendReverb = 0.45f
         sub.active = true
 
-        // 2. Reverberant harmonic shimmer overtone on 70% of beats
-        if (Random.nextFloat() < 0.72f) {
-            val slot = heartVoices.drop(1).firstOrNull { !it.active } ?: heartVoices[1]
-            val mults = when {
-                atmosphere == SoundAtmosphere.ABYSS -> floatArrayOf(1.0f, 1.5f, 2.0f)
-                curCalmness > 0.55f -> floatArrayOf(2.0f, 2.25f, 3.0f, 4.5f)
-                else -> floatArrayOf(2.0f, 2.5f, 3.0f, 3.75f)
-            }
-            slot.freq = baseF * mults[Random.nextInt(mults.size)]
-            slot.phase = 0f
-            slot.env = 0f
-            slot.inAttack = true
-            slot.attackRate = 1f / (0.09f * SAMPLE_RATE)
-            slot.decayMul = exp(-1.0 / (0.95 * SAMPLE_RATE)).toFloat()
-            val shimBoost = if (atmosphere == SoundAtmosphere.CRYSTAL) 1.45f else 1.0f
-            slot.amp = 0.068f * hi * shimBoost
-            val sp = Random.nextFloat() * 1.5f - 0.75f
-            slot.panL = cos(((sp + 1f) * 0.25f * PI).toDouble()).toFloat()
-            slot.panR = sin(((sp + 1f) * 0.25f * PI).toDouble()).toFloat()
-            slot.sendReverb = 0.95f
-            slot.active = true
+        // 3. Living Harmonic Heartbeat Arpeggio (fires on EVERY real beat — cycling consonant modal notes)
+        val melodyPool = when {
+            atmosphere == SoundAtmosphere.ABYSS -> floatArrayOf(1.0f, 1.5f, 2.0f, 1.5f, 1.25f, 2.0f)
+            curCalmness > 0.50f -> floatArrayOf(2.0f, 2.5f, 3.0f, 2.25f, 3.0f, 4.0f, 2.5f, 2.25f) // Maj9/Lydian bloom
+            else -> floatArrayOf(2.0f, 2.25f, 3.0f, 2.0f, 2.5f, 3.0f) // warm suspended
         }
+        val ratio = melodyPool[beatStepIndex % melodyPool.size]
+        val panSide = if (beatStepIndex % 2 == 0) -0.45f else 0.45f
+        beatStepIndex++
+
+        val slot = heartVoices.drop(2).firstOrNull { !it.active } ?: heartVoices[2]
+        slot.freq = baseF * ratio
+        slot.phase = 0f
+        slot.env = 0f
+        slot.inAttack = true
+        slot.attackRate = 1f / (0.022f * SAMPLE_RATE) // gentle harp/celesta pluck
+        val tailSec = 0.75 + curCalmness * 0.65 // calmer HRV -> longer luminous decay
+        slot.decayMul = exp(-1.0 / (tailSec * SAMPLE_RATE)).toFloat()
+        val shimBoost = when (atmosphere) {
+            SoundAtmosphere.CRYSTAL -> 1.35f
+            SoundAtmosphere.CATHEDRAL -> 1.15f
+            SoundAtmosphere.CHOIR -> 1.10f
+            SoundAtmosphere.ABYSS -> 0.90f
+        }
+        slot.amp = 0.22f * hi * shimBoost
+        val sp = (panSide + (Random.nextFloat() * 0.24f - 0.12f)).coerceIn(-0.78f, 0.78f)
+        slot.panL = cos(((sp + 1f) * 0.25f * PI).toDouble()).toFloat()
+        slot.panR = sin(((sp + 1f) * 0.25f * PI).toDouble()).toFloat()
+        slot.sendReverb = 0.90f
+        slot.active = true
     }
 
     fun start() {

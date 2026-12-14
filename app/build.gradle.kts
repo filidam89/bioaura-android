@@ -11,8 +11,8 @@ android {
         applicationId = "com.bioaura.art"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         buildConfigField("String", "GITHUB_OWNER", "\"filidam89\"")
         buildConfigField("String", "GITHUB_REPO", "\"bioaura-android\"")
