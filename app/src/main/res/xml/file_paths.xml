@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="ota_apks" path="ota/" />
+    <files-path name="app_files" path="." />
+</paths>

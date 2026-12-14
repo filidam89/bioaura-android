@@ -1,0 +1,15 @@
+# BioAura — Opera Biometrica Sonora (Android Preview)
+
+App Android dedicata che trasforma in tempo reale i segnali fisiologici della fascia/maglietta **AccYouRate ACY3** in un'esperienza sonora binaurale unica e un'aura visiva generativa da galleria.
+
+## Funzionalità Principali
+- **Connessione BLE AccYouRate ACY3 (250 Hz)** con auto-riconnessione (`RX_3` ECG + Bioimpedenza respiratoria, `RX_4` Temperatura/Batteria, `RX_6` IMU 3-assi).
+- **Audio Binaurale Live in Cuffia** (44.1 kHz, anche a schermo spento) con 4 atmosfere sonore: *Cattedrale*, *Abisso*, *Cristallo*, *Coro*.
+- **Biofeedback Reale**: battito cardiaco (picchi R), HRV (RMSSD), onda respiratoria toracica, firma di bioimpedenza, temperatura cutanea e movimento IMU.
+- **La Traccia (Memoria Collettiva)**: salva la firma armonica dei visitatori precedenti come eco riverberata persistente.
+- **Modalità Demo**: 3 profili biometrici simulati per testare l'audio senza indossare la fascia.
+- **Aggiornamenti OTA integrati**: scarica e installa le nuove versioni direttamente da GitHub Releases.
+
+## Changelog / Novità
+### v1.0.0 (2026-12-14)
+- **Novità**: prima release completa con motore audio binaurale 44.1 kHz, DSP ECG/HRV/Bioimpedenza 250 Hz, 4 atmosfere sonore, memoria collettiva *La Traccia*, visualizzatore 60 FPS con modalità *Galleria*, modalità Demo e sistema di aggiornamento OTA integrato via GitHub Releases.
