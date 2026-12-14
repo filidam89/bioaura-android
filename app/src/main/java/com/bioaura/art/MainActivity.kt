@@ -22,6 +22,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.bioaura.art.ble.AccyourateBleManager
 import com.bioaura.art.databinding.ActivityMainBinding
@@ -44,7 +47,7 @@ class MainActivity : AppCompatActivity() {
     private var currentAtmosphere = SoundAtmosphere.CATHEDRAL
     private var demoProfileIndex = 0
     private var pendingOtaRelease: OtaReleaseInfo? = null
-    private val ecgDisplayBuf = FloatArray(250)
+    private val ecgDisplayBuf = FloatArray(300)
 
     private val prefs by lazy { getSharedPreferences("bioaura_prefs", Context.MODE_PRIVATE) }
 
@@ -76,15 +79,42 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         otaUpdater = OtaUpdater(this)
 
+        applyEdgeToEdgeInsets()
         binding.auraView.showMiniEcg = prefs.getBoolean("show_mini_ecg", true)
 
         setupControls()
         startAndBindService()
         checkOtaSilently()
+    }
+
+    private fun applyEdgeToEdgeInsets() {
+        val density = resources.displayMetrics.density
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.topBar.setPadding(
+                (18 * density).toInt(),
+                bars.top + (10 * density).toInt(),
+                (18 * density).toInt(),
+                (8 * density).toInt()
+            )
+            val lp = binding.bottomPanel.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+            lp.bottomMargin = bars.bottom + (12 * density).toInt()
+            binding.bottomPanel.layoutParams = lp
+            insets
+        }
+        binding.bottomPanel.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            if (!isGalleryMode) {
+                val lp = v.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+                binding.auraView.bottomReservedPx = (v.height + lp.bottomMargin).toFloat()
+            } else {
+                binding.auraView.bottomReservedPx = 0f
+            }
+        }
     }
 
     private fun startAndBindService() {
@@ -108,9 +138,9 @@ class MainActivity : AppCompatActivity() {
                 binding.tvConnectionStatus.text = "${t.connectionLabel}$battStr"
                 binding.tvSignaturePill.text = "Firma: ${t.signature.noteName} · ${t.signature.chordLabel}"
                 binding.tvBpm.text = if (t.bpm > 25f) "${t.bpm.toInt()}" else "--"
-                binding.tvHrv.text = "${t.hrvRmssdMs.toInt()} ms"
-                binding.tvBreath.text = "${t.breathRpm.toInt()} rpm"
-                binding.tvTemp.text = String.format("%.1f°C", t.skinTempC)
+                binding.tvHrv.text = if (t.hrvRmssdMs > 1f) "${t.hrvRmssdMs.toInt()}" else "--"
+                binding.tvBreath.text = if (t.breathRpm > 2f) "${t.breathRpm.toInt()}/m" else "--"
+                binding.tvTemp.text = if (t.isConnected || t.isDemoMode) String.format("%.1f", t.skinTempC) else "--"
 
                 binding.btnConnectBle.text = if (t.isConnected) "Disconnetti" else "Connetti Fascia"
                 binding.btnDemoMode.text = if (t.isDemoMode) "Demo ↻" else "Demo"
@@ -240,9 +270,14 @@ class MainActivity : AppCompatActivity() {
         binding.tvSignaturePill.visibility = vis
         if (enabled) {
             binding.otaBanner.visibility = View.GONE
+            binding.auraView.bottomReservedPx = 0f
             Toast.makeText(this, "Modalità Galleria · Tocca lo schermo per uscire", Toast.LENGTH_SHORT).show()
-        } else if (pendingOtaRelease != null) {
-            binding.otaBanner.visibility = View.VISIBLE
+        } else {
+            val lp = binding.bottomPanel.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+            binding.auraView.bottomReservedPx = (binding.bottomPanel.height + lp.bottomMargin).toFloat()
+            if (pendingOtaRelease != null) {
+                binding.otaBanner.visibility = View.VISIBLE
+            }
         }
     }
 

@@ -11,5 +11,9 @@ App Android dedicata che trasforma in tempo reale i segnali fisiologici della fa
 - **Aggiornamenti OTA integrati**: scarica e installa le nuove versioni direttamente da GitHub Releases.
 
 ## Changelog / Novità
+### v1.1.0 (2026-12-14)
+- **Miglioramenti**: layout Galleria pulito e ordinato con supporto Edge-to-Edge Android 15/16, mini-ECG visibile sopra la card controlli, aura visiva organica multi-strato.
+- **Correzioni bug**: DSP BPM/HRV portato alla matematica esatta dell'Holter (raffinamento locale picco R + mediana R-R), isteresi ±40 LSB per respiro stabile e firma armonica da bioimpedenza sbloccata su tutte le 7 tonalità.
+
 ### v1.0.0 (2026-12-14)
 - **Novità**: prima release completa con motore audio binaurale 44.1 kHz, DSP ECG/HRV/Bioimpedenza 250 Hz, 4 atmosfere sonore, memoria collettiva *La Traccia*, visualizzatore 60 FPS con modalità *Galleria*, modalità Demo e sistema di aggiornamento OTA integrato via GitHub Releases.

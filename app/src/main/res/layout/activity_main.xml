@@ -16,15 +16,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Top Status Bar (hidden in Pure Gallery Mode) -->
+    <!-- Top Header (padded dynamically for Status Bar inset) -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="14dp"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="12dp"
         android:paddingBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -39,17 +39,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.08"
+                android:letterSpacing="0.14"
                 android:text="BIOAURA"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvConnectionStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Non connesso · Tocca Fascia o Demo"
+                android:layout_marginTop="2dp"
+                android:text="Non connesso"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -58,7 +59,7 @@
             android:id="@+id/btnGalleryMode"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginEnd="6dp"
             android:minWidth="0dp"
             android:paddingHorizontal="12dp"
@@ -66,31 +67,34 @@
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="12sp"
+            app:cornerRadius="18dp"
             app:strokeColor="@color/border_subtle" />
 
         <Button
             android:id="@+id/btnSettings"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
             android:minWidth="0dp"
-            android:paddingHorizontal="12dp"
+            android:padding="0dp"
             android:text="⚙"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            app:cornerRadius="18dp"
             app:strokeColor="@color/border_subtle" />
     </LinearLayout>
 
-    <!-- OTA Update Banner (visible only when new GitHub Release exists) -->
+    <!-- OTA Update Banner -->
     <LinearLayout
         android:id="@+id/otaBanner"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:background="@color/bg_card"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_panel_rounded"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
+        android:paddingHorizontal="14dp"
         android:paddingVertical="8dp"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
@@ -116,44 +120,47 @@
             android:text="Aggiorna"
             android:textAllCaps="false"
             android:textColor="@color/bg_deep"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            app:cornerRadius="17dp" />
     </LinearLayout>
 
-    <!-- Signature Pill floating over Aura -->
+    <!-- Harmonic Signature Pill -->
     <TextView
         android:id="@+id/tvSignaturePill"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:background="@color/bg_card"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="5dp"
-        android:text="Firma: D3 · Dmaj9"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_pill"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp"
+        android:text="Firma · In attesa di segnale"
         android:textColor="@color/accent_copper"
         android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/otaBanner" />
 
-    <!-- Bottom Controls Panel (hidden in Pure Gallery Mode) -->
+    <!-- Bottom Floating Glass Card (padded dynamically for Navigation Bar inset) -->
     <LinearLayout
         android:id="@+id/bottomPanel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#D9101522"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_panel_rounded"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <!-- Live Biometric Telemetry Row -->
+        <!-- Row 1: Clean 4-Column Telemetry -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="12dp"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -169,7 +176,7 @@
                     android:layout_height="wrap_content"
                     android:text="--"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -191,15 +198,15 @@
                     android:id="@+id/tvHrv"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="-- ms"
+                    android:text="--"
                     android:textColor="@color/accent_indigo"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="HRV"
+                    android:text="HRV (ms)"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -215,9 +222,9 @@
                     android:id="@+id/tvBreath"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="-- rpm"
+                    android:text="--"
                     android:textColor="@color/accent_cyan"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -239,21 +246,21 @@
                     android:id="@+id/tvTemp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="-- °C"
+                    android:text="--"
                     android:textColor="@color/accent_copper"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cute"
+                    android:text="Cute °C"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Primary Action Buttons: Connect BLE / Demo / Play Audio -->
+        <!-- Row 2: 2 Clean Primary Actions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -264,41 +271,30 @@
                 android:id="@+id/btnConnectBle"
                 android:layout_width="0dp"
                 android:layout_height="44dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1.2"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1.15"
                 android:backgroundTint="@color/accent_indigo"
                 android:text="Connetti Fascia"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btnDemoMode"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="0.9"
-                android:text="Demo"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                app:strokeColor="@color/border_subtle" />
+                android:textSize="13sp"
+                app:cornerRadius="12dp" />
 
             <Button
                 android:id="@+id/btnAudioToggle"
                 android:layout_width="0dp"
                 android:layout_height="44dp"
-                android:layout_weight="0.9"
+                android:layout_weight="0.85"
                 android:backgroundTint="@color/accent_copper"
                 android:text="▶ Audio"
                 android:textAllCaps="false"
                 android:textColor="@color/bg_deep"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
         </LinearLayout>
 
-        <!-- Sound Atmosphere Selector (4 Presets) -->
+        <!-- Row 3: 4 Atmosphere Selector Pills -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -309,65 +305,98 @@
                 android:id="@+id/btnAtmCathedral"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="34dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:padding="0dp"
                 android:text="Cattedrale"
                 android:textAllCaps="false"
                 android:textSize="11sp"
+                app:cornerRadius="10dp"
                 app:strokeColor="@color/accent_copper" />
 
             <Button
                 android:id="@+id/btnAtmAbyss"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="34dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:padding="0dp"
                 android:text="Abisso"
                 android:textAllCaps="false"
                 android:textSize="11sp"
+                app:cornerRadius="10dp"
                 app:strokeColor="@color/border_subtle" />
 
             <Button
                 android:id="@+id/btnAtmCrystal"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="34dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:padding="0dp"
                 android:text="Cristallo"
                 android:textAllCaps="false"
                 android:textSize="11sp"
+                app:cornerRadius="10dp"
                 app:strokeColor="@color/border_subtle" />
 
             <Button
                 android:id="@+id/btnAtmChoir"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="34dp"
                 android:layout_weight="1"
                 android:padding="0dp"
                 android:text="Coro"
                 android:textAllCaps="false"
                 android:textSize="11sp"
+                app:cornerRadius="10dp"
                 app:strokeColor="@color/border_subtle" />
         </LinearLayout>
 
-        <!-- Volume + La Traccia Row -->
+        <!-- Row 4: Compact Utility Strip (Demo, + Traccia, Tracce, Volume) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <Button
+                android:id="@+id/btnDemoMode"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Vol"
+                android:layout_height="34dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="Demo"
+                android:textAllCaps="false"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnSaveTrace"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="+ Traccia"
+                android:textAllCaps="false"
+                android:textColor="@color/accent_copper"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnTracesList"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="Tracce (2)"
+                android:textAllCaps="false"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -375,36 +404,10 @@
                 android:id="@+id/seekVolume"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
                 android:max="100"
                 android:progress="78" />
-
-            <Button
-                android:id="@+id/btnSaveTrace"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="10dp"
-                android:text="+ Traccia"
-                android:textAllCaps="false"
-                android:textColor="@color/accent_copper"
-                android:textSize="12sp"
-                app:strokeColor="@color/accent_copper" />
-
-            <Button
-                android:id="@+id/btnTracesList"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="10dp"
-                android:text="Tracce (2)"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                app:strokeColor="@color/border_subtle" />
         </LinearLayout>
     </LinearLayout>
 

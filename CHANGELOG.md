@@ -4,6 +4,18 @@ Tutte le novità, i miglioramenti e le correzioni di bug del progetto sono docum
 
 ---
 
+## [1.1.0] - 2026-12-14
+
+### Miglioramenti
+- **Interfaccia Galleria Ridisegnata & Edge-to-Edge (Android 15/16)**: gestiti correttamente gli inset della status bar e della barra di navigazione (nessuna sovrapposizione in alto/basso su Pixel), pannello inferiore galleggiante arrotondato e molto più ordinato, e tracciato ECG live ora visibile appena sopra la card controlli.
+- **Aura Visiva Organica**: sostituito il profilo rigido a stella con 3 anelli armonici fluidi e stratificati che respirano dolcemente al centro dell'area utile.
+
+### Correzioni bug
+- **DSP ECG/HRV di grado Holter (`BioDspEngine`)**: portati i coefficienti esatti dell'Holter (derivata centrale a 2 campioni, lookahead 104 ms con raffinamento locale del picco R entro ±44 ms, mediana su 6 intervalli R-R per BPM stabile e filtro anti-artefatto su RMSSD).
+- **Respiro & Firma Bioimpedenza**: aggiunta isteresi ±40 LSB sul passaggio per lo zero (come da calibrazione ACY3) per atti/min precisi e ricalibrata la distribuzione della firma armonica sulla baseline di bioimpedenza per evitare il blocco su `D3`.
+
+---
+
 ## [1.0.0] - 2026-12-14
 
 ### Novità
